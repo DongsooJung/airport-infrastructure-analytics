@@ -10,7 +10,9 @@ valuable.
 git clone https://github.com/DongsooJung/airport-infrastructure-analytics.git
 cd airport-infrastructure-analytics
 python -m venv .venv && . .venv/bin/activate   # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+pip install -e ".[dev]"
+ruff check src tests
+pytest --cov --cov-fail-under=90
 ```
 
 ## Contribution flow

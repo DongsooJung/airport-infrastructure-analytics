@@ -1,0 +1,87 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airport-di"
+dynamic = ["version"]
+description = "Difference-in-differences toolkit for airport relocation studies: TWFE, event study, Callaway-Sant'Anna, Goodman-Bacon decomposition and synthetic control"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+authors = [{ name = "Dongsoo Jung", email = "jds068888@gmail.com" }]
+keywords = [
+    "difference-in-differences",
+    "event-study",
+    "callaway-santanna",
+    "goodman-bacon",
+    "synthetic-control",
+    "causal-inference",
+    "urban-economics",
+    "airport",
+    "korea",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "numpy>=1.26.0",
+    "pandas>=2.1.0",
+    "scipy>=1.11.0",
+    "statsmodels>=0.14.0",
+    "matplotlib>=3.8.0",
+]
+
+[project.optional-dependencies]
+geo = ["geopandas>=0.14.0", "shapely>=2.0.0", "pyproj>=3.6.0"]
+parquet = ["pyarrow>=14.0.0"]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.17.6,<0.18",
+    "build>=1.0.0",
+    "twine>=5.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/DongsooJung/airport-infrastructure-analytics"
+Repository = "https://github.com/DongsooJung/airport-infrastructure-analytics"
+Issues = "https://github.com/DongsooJung/airport-infrastructure-analytics/issues"
+Changelog = "https://github.com/DongsooJung/airport-infrastructure-analytics/blob/main/CHANGELOG.md"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "airport_di.__version__" }
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["airport_di"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["UP007", "UP045", "B905"]
