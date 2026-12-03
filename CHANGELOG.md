@@ -14,6 +14,7 @@
 - 시각화 5종 구현 (시계열, 이벤트스터디, 합성통제, placebo, 거리-반응 LOWESS).
 - `pyproject.toml` 패키징(`airport-di`), ruff, 커버리지 90% 게이트, wheel 빌드 검사 CI.
 - 몬테카를로 보정 검증 결과와 실행된 노트북.
+- `publish.yml`: GitHub 릴리스 발행 시 테스트 → 태그·버전 일치 검사 → PyPI Trusted Publishing 배포.
 
 ### Changed
 - `run_event_study`: 지역별 처리시점, 사후 평균 ATT의 SE·CI·p (t, 자유도 G−1),
