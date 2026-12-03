@@ -253,6 +253,23 @@ class TestCallawaySantAnna:
         with pytest.raises(ValueError, match="흡수"):
             make_stag(bad).run_callaway_santanna()
 
+    def test_sample_counts_reflect_cells_used(self, staggered):
+        df, _ = staggered
+        all_treated = df[df.cohort >= 0]                      # never-treated 없음
+        cs = make_stag(all_treated).run_callaway_santanna(control_group="not_yet_treated")
+        # 마지막 코호트(14기)는 사후에 아직 처리 안 된 통제가 없어 사후 셀이 없다
+        assert cs.n_treated == 20
+        assert cs.n_control > 0
+        assert set(cs.raw_result["att_gt"].query("post")["g"]) == {6, 10}
+        never = make_stag(df).run_callaway_santanna()
+        assert never.n_treated == 30 and never.n_control == 20
+
+    def test_no_post_cells_raises(self, staggered):
+        df, _ = staggered
+        last_only = df[df.cohort == 14]
+        with pytest.raises(ValueError):
+            make_stag(last_only).run_callaway_santanna(control_group="not_yet_treated")
+
     def test_always_treated_units_are_dropped(self, staggered, caplog):
         df, truth = staggered
         always = df[df.region_code == "U000"].assign(region_code="ALWAYS", post=1)
@@ -355,6 +372,9 @@ class TestSyntheticControl:
                                               sc_panel["post"]))
         with pytest.raises(ValueError, match="사전기간"):
             make_did(early).run_synthetic_control("T000")
+        two_treated = load_synthetic_panel(n_treated=2, n_control=10, seed=1)
+        with pytest.raises(ValueError, match="donor"):
+            make_did(two_treated).run_synthetic_control("T000", donor_pool=["T001", "C002", "C003"])
         unbalanced = sc_panel[~((sc_panel.region_code == "C005") & (sc_panel.period == 3))]
         with pytest.raises(ValueError, match="균형"):
             make_did(unbalanced).run_synthetic_control("T000")

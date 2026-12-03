@@ -365,6 +365,8 @@ class DIDAnalysis:
                 "never-treated 지역이 없습니다. control_group='not_yet_treated' 를 쓰세요.")
 
         cells, psis = [], []
+        used_treated = np.zeros(n, dtype=bool)      # 사후 셀에 실제로 쓰인 처리 지역
+        used_control = np.zeros(n, dtype=bool)      # 어떤 셀에서든 통제로 쓰인 지역
         for g in cohorts:
             in_g = G == g
             n_g = int(in_g.sum())
@@ -379,6 +381,9 @@ class DIDAnalysis:
                 n_c = int(in_c.sum())
                 if n_c == 0:
                     continue
+                if t >= g:
+                    used_treated |= in_g
+                used_control |= in_c
                 dy = Yv[:, t] - Yv[:, b]
                 m_g, m_c = dy[in_g].mean(), dy[in_c].mean()
                 # 영향함수. √(n_k/(n_k−1)) 은 표본분산(ddof=1)에 맞춘 소표본 보정이다.
@@ -413,6 +418,9 @@ class DIDAnalysis:
             return (coef - tc * se_, coef + tc * se_), p_
 
         post = att_gt["post"].to_numpy()
+        if not post.any():
+            raise ValueError(
+                "추정 가능한 사후 ATT(g,t) 셀이 없습니다 (사후 시점에 통제 지역이 없음).")
         att, se, dof = aggregate(post)
         att_ci, p = t_inference(att, se, dof)
 
@@ -437,8 +445,8 @@ class DIDAnalysis:
             att_se=se,
             att_ci=att_ci,
             p_value=p,
-            n_treated=int(np.sum(np.isfinite(G) & (G > 0))),
-            n_control=int(np.sum(np.isinf(G))),
+            n_treated=int(used_treated.sum()),
+            n_control=int(used_control.sum()),
             n_periods=T,
             pre_trend_pvalue=pre_p,
             raw_result={"att_gt": att_gt, "event_study": es_df,
@@ -484,6 +492,12 @@ class DIDAnalysis:
         missing = set(donor_pool) - set(Y.columns)
         if missing:
             raise ValueError(f"데이터에 없는 통제 지역: {sorted(missing)}")
+        ever_treated = set(self.df.loc[self.df[self.treat_col] == 1, self.unit_col])
+        contaminated = sorted(set(donor_pool) & ever_treated)
+        if contaminated:
+            raise ValueError(
+                f"처리집단 지역은 donor 로 쓸 수 없습니다 (사후 결과가 합성 경로를 오염): "
+                f"{contaminated}")
         if len(donor_pool) < 2:
             raise ValueError("통제 지역(donor)이 2개 이상 필요합니다.")
         if Y[[treated_unit, *donor_pool]].isna().to_numpy().any():

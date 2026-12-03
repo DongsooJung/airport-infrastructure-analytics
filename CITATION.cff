@@ -1,4 +1,4 @@
-cff-version: 0.2.0
+cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "airport-infrastructure-analytics: Data-driven analysis of military airport relocation and former-site redevelopment"
 abstract: >-
@@ -6,7 +6,7 @@ abstract: >-
   redevelopment: buffer analysis, hedonic pricing, and
   difference-in-differences causal inference for urban policy.
 type: software
-version: 0.1.0
+version: 0.2.0
 date-released: "2026-12-03"
 license: MIT
 repository-code: "https://github.com/DongsooJung/airport-infrastructure-analytics"
