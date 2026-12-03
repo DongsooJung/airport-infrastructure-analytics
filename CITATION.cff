@@ -6,8 +6,8 @@ abstract: >-
   redevelopment: buffer analysis, hedonic pricing, and
   difference-in-differences causal inference for urban policy.
 type: software
-version: 0.1.0
-date-released: "2026-11-25"
+version: 0.2.0
+date-released: "2026-12-03"
 license: MIT
 repository-code: "https://github.com/DongsooJung/airport-infrastructure-analytics"
 keywords:

@@ -17,18 +17,32 @@ Airport Infrastructure Difference-in-Differences Analytics
     - Callaway & Sant'Anna (2021): Heterogeneous DID
 
 사용 예:
-    >>> from airport_di import DIDAnalysis, load_panel
-    >>> panel = load_panel("suwon")
-    >>> did = DIDAnalysis(panel, treatment_year=2025)
-    >>> result = did.run_twfe(outcome="log_apt_price")
-    >>> result.summary()
+    >>> from airport_di import DIDAnalysis, load_staggered_panel
+    >>> panel = load_staggered_panel()
+    >>> did = DIDAnalysis(panel, outcome="outcome", time_col="period")
+    >>> print(did.run_callaway_santanna().summary())
+    >>> did.goodman_bacon_decomposition()
 """
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __author__ = "Dongsoo Jung"
 __email__ = "jds068888@gmail.com"
 
-from airport_di.did import DIDAnalysis  # noqa: F401
-from airport_di.data_loader import load_panel  # noqa: F401
+from airport_di.data_loader import (  # noqa: E402
+    CASE_CONFIGS,
+    load_boundary_geo,
+    load_panel,
+    load_staggered_panel,
+    load_synthetic_panel,
+)
+from airport_di.did import DIDAnalysis, DIDResult  # noqa: E402
 
-__all__ = ["DIDAnalysis", "load_panel"]
+__all__ = [
+    "CASE_CONFIGS",
+    "DIDAnalysis",
+    "DIDResult",
+    "load_boundary_geo",
+    "load_panel",
+    "load_staggered_panel",
+    "load_synthetic_panel",
+]
